@@ -2,3 +2,9 @@ venv
 .env
 build
 dist
+tmp
+stax_module_sdk.egg-info
+__pycache__
+request.json
+response.json
+test.py

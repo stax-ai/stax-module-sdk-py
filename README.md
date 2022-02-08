@@ -110,6 +110,10 @@ if __name__ == "__main__":
     # You don't need to pass any arguments in. The @def_module decorator
     #  takes care of loading everything from your module credentials and
     #  the request.json file used to load the module
+
+    # You can call the main function with the test kwarg set to True
+    #  during development to prevent Stax.ai API call attempts.
+    main(test=True)
 ```
 
 ### Deploy your module
@@ -147,7 +151,7 @@ doc = stax.updateDocument(document=DOCUMENT_ID, diff={ ... })
 
 ### Download configured file
 ```py
-stax.downloadConfigFile()
+stax.downloadConfigFile(config, CONFIG_LABEL)
 ```
 
 ### GET from Stax.ai API
@@ -171,9 +175,9 @@ The submodule `stax_module_sdk.helpers` includes a few helper functions which ar
 
 ### Get config value by label
 ```py
-from stax_module_sdk.helpers import getConfigByKey
+from stax_module_sdk.helpers import getConfigByLabel
 
-value = getConfigByKey(config, key)
+value = getConfigByLabel(config, label)
 ```
 
 ### Get document field by key
@@ -181,6 +185,13 @@ value = getConfigByKey(config, key)
 from stax_module_sdk.helpers import getFieldByKey
 
 field = getFieldbyKey(doc["metadata"], key)
+```
+
+### Get document fields (multiple) by key
+```py
+from stax_module_sdk.helpers import getFieldsByKey
+
+fields = getFieldsbyKey(doc["metadata"], key)
 ```
 
 ### Find document field index by key and value
