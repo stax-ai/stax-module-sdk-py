@@ -20,5 +20,6 @@ setup(
     python_requires='>=3.6',
     package_dir={'': 'src'},
     packages=find_packages(where='src'),
-    install_requires=['retry_requests']
+    install_requires=['retry_requests'],
+    scripts=['bin/stax_module_cli']
 )
