@@ -45,7 +45,7 @@ class Stax:
             return res
         
         with open(path, 'wb') as f:
-            f.write(res)
+            f.write(res.content)
 
 
     def downloadPage(self, key:str=None, document:str=None, path:str=None):
