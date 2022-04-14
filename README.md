@@ -200,3 +200,14 @@ from stax_module_sdk.helpers import getFieldIndex
 
 fieldIdx = getFieldIndex(doc["metadata"], key, value)
 ```
+
+## For SDK Developers
+
+Once updates are made, increment the version number in `setup.py` and push to pypi.
+
+```sh
+python setup.py sdist bdist_wheel
+twine upload --repository-url https://test.pypi.org/legacy/ dist/*
+```
+
+NOTE: PyPi username is: `inventives`

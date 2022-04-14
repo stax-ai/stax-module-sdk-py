@@ -5,7 +5,7 @@ with open('README.md', 'r') as f:
 
 setup(
     name='stax_module_sdk',
-    version='0.1.0',
+    version='0.1.1',
     url='https://bitbucket.org/pinetree-ai/stax-module-sdk-py/src/master/',
     author='Stax.ai, Inc. <https://stax.ai>',
     author_email='naru@stax.ai',
