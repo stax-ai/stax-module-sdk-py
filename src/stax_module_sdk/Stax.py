@@ -19,7 +19,8 @@ class Stax:
         self.sess = retry()
 
 
-    def getDocument(self, document:str=None):
+
+    def getDocument(self, presigned:bool=True, document:str=None):
         '''
         Get document metadata.
         '''
@@ -27,7 +28,12 @@ class Stax:
         if not document_id:
             raise Exception("No document ID specified")
 
-        res = self.get('/document?presigned=true&docId=' + document_id)
+        # Construct endpoint
+        endpoint = '/document/get?docId=' + document_id
+        if presigned:
+            endpoint += '&presigned=true'
+
+        res = self.get(endpoint)
         return res['doc']
 
 
@@ -81,7 +87,7 @@ class Stax:
         })
 
 
-    def downloadConfigFile(self, config:list[dict]=[], label:str=None, path:str=None):
+    def downloadConfigFile(self, config:'list[dict]'=[], label:str=None, path:str=None):
         '''
         Download config file by label
         '''
