@@ -208,6 +208,7 @@ Once updates are made, increment the version number in `setup.py` and push to py
 ```sh
 python setup.py sdist bdist_wheel
 twine upload --repository-url https://test.pypi.org/legacy/ dist/*
+twine upload dist/*
 ```
 
 NOTE: PyPi username is: `inventives`
