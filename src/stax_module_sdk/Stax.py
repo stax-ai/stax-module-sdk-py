@@ -2,6 +2,7 @@
 import json
 from retry_requests import retry
 from .helpers import getConfigByLabel
+import urllib.parse as p
 
 class Stax:
     def __init__(self, module_id:str, module_key:str, team_id:str=None, document:str=None, api_url:str="https://api.stax.ai"):
@@ -101,20 +102,23 @@ class Stax:
         # TODO - download
 
 
-    def downloadAttachment(self, attachmentName: str, key:str=None, document:str=None, path:str=None):
+    def downloadAttachment(self, attachmentName: str, document:str=None, path:str=None):
         '''
         Download a single document page - make sure you pass the page key.
         If path is not specified, this function returns the binary data.
         '''
         document_id = document if document else self.document_id
-        if not key:
-            raise Exception("Missing page key")
         if not document_id:
             raise Exception("No document ID specified")
 
-        res = self.get(
-            f'/document/downloadAttachment?docId={document_id}&filepath={attachmentName}', raw=True
+        query_string = p.urlencode(
+            {
+                "docId": document_id,
+                "filepath": f'attachments/{document_id}/{attachmentName}',
+            }
         )
+        endpt = f'/document/downloadAttachment?{query_string}'
+        res = self.get(endpt, raw=True)
 
         if path is None:
             return res
