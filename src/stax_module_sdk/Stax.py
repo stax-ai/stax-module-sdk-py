@@ -2,6 +2,7 @@
 import json
 from retry_requests import retry
 from .helpers import getConfigByLabel
+from urllib.parse import quote
 
 class Stax:
     def __init__(self, module_id:str, module_key:str, team_id:str=None, document:str=None, api_url:str="https://api.stax.ai"):
@@ -103,7 +104,7 @@ class Stax:
 
     def downloadAttachment(self, attachmentName: str, key:str=None, document:str=None, path:str=None):
         '''
-        Download a single document page - make sure you pass the page key.
+        Download a document attachment - make sure you pass the attachment key.
         If path is not specified, this function returns the binary data.
         '''
         document_id = document if document else self.document_id
@@ -113,7 +114,7 @@ class Stax:
             raise Exception("No document ID specified")
 
         res = self.get(
-            f'/document/downloadAttachment?docId={document_id}&filepath={attachmentName}', raw=True
+            f'/document/downloadAttachment?docId={document_id}&filepath={quote(attachmentName)}', raw=True
         )
 
         if path is None:
@@ -121,6 +122,32 @@ class Stax:
 
         with open(path, 'wb') as f:
             f.write(res)
+
+
+    def uploadAttachment(self, attachmentName: str, document:str=None) -> dict:
+        '''
+        Download a single document page - make sure you pass the page key.
+
+        Returns the stax format of the attachment.
+        Remember to run a document update with the attachments set to the previous
+        attachments plus with this attachment appended!
+        '''
+        document_id = document if document else self.document_id
+        if not document_id:
+            raise Exception("No document ID specified")
+
+        with open(attachmentName, 'rb') as f:
+            res = self.post(
+                f'/document/attach?docId={document_id}',
+                files=f,
+            )
+
+        attachment_data = {
+            "filename": attachmentName,
+            "filepath": res.json()["key"]
+        }
+        
+        return attachment_data
 
 
     def get(self, endpoint:str, raw:bool=False):
@@ -132,12 +159,12 @@ class Stax:
         return res if raw else self._handle_response_(res)
 
 
-    def post(self, endpoint:str, data={}, raw:bool=False):
+    def post(self, endpoint:str, data={}, raw:bool=False, files=None):
         '''
         Make a POST request to the Stax.ai API with provided JSON data.
         Set 'raw' to True to return raw API response.
         '''
-        res = self.sess.post(self.api_url + endpoint, json=data, headers=self.headers)
+        res = self.sess.post(self.api_url + endpoint, json=data, headers=self.headers, files=files)
         return res if raw else self._handle_response_(res)
 
 
