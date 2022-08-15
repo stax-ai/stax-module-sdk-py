@@ -201,6 +201,23 @@ from stax_module_sdk.helpers import getFieldIndex
 fieldIdx = getFieldIndex(doc["metadata"], key, value)
 ```
 
+## PyText Parser
+
+Stax.ai accepts the **PyText** format (it's custom) in various modules where the config dataType is set to "pytext". In this format, users can run custom python commands within { ... } in their text. This can be used to provide easy configuration of messages, etc. Anything within the { ... } characters are evaluated with the following properties available:
+- the 'doc' variable containers the document resource,
+- the 'field' function which gets the value of a field provided a key,
+- the 'link' variable is a link to the document.
+
+In order to use the built-in PyText parser, follow the example below:
+
+```py
+from stax_module_sdk.helpers import getConfigByLabel
+from stax_module_sdk.pytext import renderPyText
+
+pt = getConfigByLabel(config, "Message Body")
+text = renderPyText(doc, pt)
+```
+
 ## For SDK Developers
 
 Once updates are made, increment the version number in `setup.py` and push to pypi.

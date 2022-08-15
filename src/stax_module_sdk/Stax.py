@@ -19,7 +19,6 @@ class Stax:
         self.sess = retry()
 
 
-
     def getDocument(self, presigned:bool=True, document:str=None):
         '''
         Get document metadata.
