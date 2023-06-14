@@ -6,11 +6,11 @@ import shutil
 import signal
 import traceback
 from datetime import datetime
-from retry_requests import retry
+from retry_requests import retry, RSession
 
 from .Stax import Stax
 
-sess = retry()
+sess = retry(RSession(timeout=30), retries=3)
 
 def log(*args):
     print("[" + str(datetime.now()) + "]", *args)

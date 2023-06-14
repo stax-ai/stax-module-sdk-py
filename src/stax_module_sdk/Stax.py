@@ -1,6 +1,6 @@
 # See LICENSE.md file in project root directory
 import json
-from retry_requests import retry
+from retry_requests import retry, RSession
 from .helpers import getConfigByLabel
 
 class Stax:
@@ -16,7 +16,7 @@ class Stax:
         self.api_url = api_url
 
         # Create retry requests session
-        self.sess = retry()
+        self.sess = retry(RSession(timeout=30), retries=3)
 
 
     def getDocument(self, presigned:bool=True, document:str=None):
