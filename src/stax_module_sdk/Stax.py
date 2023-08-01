@@ -121,11 +121,14 @@ class Stax:
     def _handle_response_(self, res):
         if res.status_code != 200:
             raise Exception("Failed to communicate with Stax.ai API")
-        try:
-            data = res.json()
-            if not data['success']:
-                raise Exception("API Error:" + json.dumps(data))
 
-            return data
-        except Exception as e:
-            raise Exception("API Parse Error:" + str(e) + "\n" + res.content)
+        data = res.json()
+        if not data['success']:
+            try:
+                err = json.dumps(data)
+            except Exception as e:
+                raise Exception("API Parse Error:" + str(e) + "\n" + res.content.decode('utf-8'))
+            
+            raise Exception("API Error:" + err)
+        
+        return data
