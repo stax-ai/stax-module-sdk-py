@@ -72,7 +72,7 @@ class Stax:
             f.write(res.content)
 
     
-    def updateDocument(self, diff={}, document:str=None):
+    def updateDocument(self, diff={}, document:str=None, args={}):
         '''
         Update a document with a provided diff of changes.
         '''
@@ -82,7 +82,8 @@ class Stax:
         
         self.post('/document/update', {
             "docId": document_id,
-            "docDiff": diff
+            "docDiff": diff,
+            **args
         }, raw=True)
 
 

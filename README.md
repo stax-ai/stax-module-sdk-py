@@ -228,4 +228,4 @@ twine upload --repository-url https://test.pypi.org/legacy/ dist/*
 twine upload dist/*
 ```
 
-NOTE: PyPi username is: `inventives`
+NOTE: PyPi username is: `__token__`
