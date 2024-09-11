@@ -54,33 +54,7 @@ def def_module(module_id:str, module_key:str):
                 "stack": stack,
             }
 
-            # before we even try to do anything else, let's try to set the startTime value in the job object in the DB.
-            # we will send a stax api request over to the job/start endpoint. If the job already is running or
-            # completed already then it will return a 429 error, if not it will be 200 and we can continue on 
-            # with the code. 
-            if not TEST:
-                try:
-                    res = sess.post(
-                        os.getenv('STAX_API_URL', default='https://api.stax.ai') + '/job/start/',
-                        headers={
-                            'Module': module_id,
-                            'Authorization': 'Bearer ' + module_key,
-                            'Team': team
-                        },
-                        json={"jobId": job}
-                    )
-                    res.raise_for_status()
-                except Exception as e:
-                    if res.status_code == 429:
-                        # api should tell us the job is already running if we get this error status.
-                        error = res.json().get("error", "Unknown error")
-                        log(error, job)
-                        exit()
-                    
-                    # catch all other errors and exit
-                    elif res.status_code not in [200, 429]:
-                        log("Failed to start job:", job, '- ERROR:', e)
-                        exit()
+
 
             # Instantiate a Stax.ai API object
             stax = Stax(
@@ -92,6 +66,26 @@ def def_module(module_id:str, module_key:str):
             )
 
             try:
+                # before we even try to do anything else, let's try to set the startTime value in the job object in the DB.
+                # we will send a stax api request over to the job/start endpoint. If the job already is running or
+                # completed already then it will return a 429 error, if not it will be 200 and we can continue on 
+                # with the code. 
+                if not TEST:
+                    try:
+                        res = stax.post('/job/start/', {"jobId": job})
+                        res.raise_for_status()
+                    except Exception as e:
+                        if res.status_code == 429:
+                            # api should tell us the job is already running if we get this error status.
+                            error = res.json().get("error", "Unknown error")
+                            log(error, job)
+                            exit()
+                        
+                        # catch all other errors and exit
+                        elif res.status_code not in [200, 429]:
+                            log("Failed to start job:", job, '- ERROR:', e)
+                            exit()
+
                 # Create tmp working directory
                 if not os.path.exists('./tmp'):
                     os.mkdir('./tmp')
