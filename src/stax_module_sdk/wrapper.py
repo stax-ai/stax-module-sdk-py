@@ -54,6 +54,28 @@ def def_module(module_id:str, module_key:str):
                 "stack": stack,
             }
 
+            # before we even try to do anything else, let's check if this job has a "startTime" value. 
+            # we will send a stax api request over to the job/start endpoint. If the job already is running it will
+            # return a 429 error, if not it will be 200 and we can continue on with the code. 
+            if not TEST:
+                try:
+                    res = sess.post(
+                        os.getenv('STAX_API_URL', default='https://api.stax.ai') + '/job/start/' + job,
+                        headers={
+                            'Module': module_id,
+                            'Authorization': 'Bearer ' + module_key,
+                            'Team': team
+                        },
+                        json={"jobId": job}
+                    )
+                    res.raise_for_status()
+                except Exception as e:
+                    if res.status_code == 429:
+                        log("Job already running:", job)
+                        exit()
+                    else:
+                        raise Exception("Failed to start job:", job, e)
+
             # Instantiate a Stax.ai API object
             stax = Stax(
                 module_id=module_id,
