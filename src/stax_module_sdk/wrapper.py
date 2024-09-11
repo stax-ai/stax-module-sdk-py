@@ -54,9 +54,10 @@ def def_module(module_id:str, module_key:str):
                 "stack": stack,
             }
 
-            # before we even try to do anything else, let's check if this job has a "startTime" value. 
-            # we will send a stax api request over to the job/start endpoint. If the job already is running it will
-            # return a 429 error, if not it will be 200 and we can continue on with the code. 
+            # before we even try to do anything else, let's try to set the startTime value in the job object in the DB.
+            # we will send a stax api request over to the job/start endpoint. If the job already is running or
+            # completed already then it will return a 429 error, if not it will be 200 and we can continue on 
+            # with the code. 
             if not TEST:
                 try:
                     res = sess.post(
