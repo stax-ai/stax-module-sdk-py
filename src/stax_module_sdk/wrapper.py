@@ -60,7 +60,7 @@ def def_module(module_id:str, module_key:str):
             if not TEST:
                 try:
                     res = sess.post(
-                        os.getenv('STAX_API_URL', default='https://api.stax.ai') + '/job/start/' + job,
+                        os.getenv('STAX_API_URL', default='https://api.stax.ai') + '/job/start/',
                         headers={
                             'Module': module_id,
                             'Authorization': 'Bearer ' + module_key,
@@ -71,10 +71,15 @@ def def_module(module_id:str, module_key:str):
                     res.raise_for_status()
                 except Exception as e:
                     if res.status_code == 429:
-                        log("Job already running:", job)
+                        # api should tell us the job is already running if we get this error status.
+                        error = res.json().get("error", "Unknown error")
+                        log(error, job)
                         exit()
-                    else:
-                        raise Exception("Failed to start job:", job, e)
+                    
+                    # catch all other errors and exit
+                    elif res.status_code not in [200, 429]:
+                        log("Failed to start job:", job, '- ERROR:', e)
+                        exit()
 
             # Instantiate a Stax.ai API object
             stax = Stax(
