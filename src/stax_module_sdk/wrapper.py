@@ -54,6 +54,8 @@ def def_module(module_id:str, module_key:str):
                 "stack": stack,
             }
 
+
+
             # Instantiate a Stax.ai API object
             stax = Stax(
                 module_id=module_id,
@@ -64,9 +66,19 @@ def def_module(module_id:str, module_key:str):
             )
 
             try:
-                # Create tmp working directory
-                if not os.path.exists('./tmp'):
-                    os.mkdir('./tmp')
+                # before we even try to do anything else, let's try to set the startTime value in the job object in the DB.
+                # we will send a stax api request over to the job/start endpoint. If the job already is running or
+                # completed already then it will return a 429 error, if not it will be 200 and we can continue on 
+                # with the code. 
+                if not TEST:
+                    try:
+                        # note that job_start_res isn't used anywhere but we'll keep it here for debugging purposes.
+                        job_start_res = stax.post('/job/start/', {"jobId": job})
+    
+                    except Exception as e:
+                        if '429' in str(e):
+                            log("Job not found or job is running / completed for job ID:", job)
+                            exit()
 
                 log("Started job:", job)
                 
