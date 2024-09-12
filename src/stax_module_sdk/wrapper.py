@@ -72,23 +72,13 @@ def def_module(module_id:str, module_key:str):
                 # with the code. 
                 if not TEST:
                     try:
-                        res = stax.post('/job/start/', {"jobId": job})
-                        res.raise_for_status()
+                        # note that job_start_res isn't used anywhere but we'll keep it here for debugging purposes.
+                        job_start_res = stax.post('/job/start/', {"jobId": job})
+    
                     except Exception as e:
-                        if res.status_code == 429:
-                            # api should tell us the job is already running if we get this error status.
-                            error = res.json().get("error", "Unknown error")
-                            log(error, job)
+                        if '429' in str(e):
+                            log("Job not found or job is running / completed for job ID:", job)
                             exit()
-                        
-                        # catch all other errors and exit
-                        elif res.status_code not in [200, 429]:
-                            log("Failed to start job:", job, '- ERROR:', e)
-                            exit()
-
-                # Create tmp working directory
-                if not os.path.exists('./tmp'):
-                    os.mkdir('./tmp')
 
                 log("Started job:", job)
                 
