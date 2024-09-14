@@ -54,8 +54,6 @@ def def_module(module_id:str, module_key:str):
                 "stack": stack,
             }
 
-
-
             # Instantiate a Stax.ai API object
             stax = Stax(
                 module_id=module_id,
@@ -73,7 +71,7 @@ def def_module(module_id:str, module_key:str):
                 if not TEST:
                     try:
                         # note that job_start_res isn't used anywhere but we'll keep it here for debugging purposes.
-                        job_start_res = stax.post('/job/start/', {"jobId": job})
+                        stax.post('/job/start/', {"jobId": job})
     
                     except Exception as e:
                         if '429' in str(e):

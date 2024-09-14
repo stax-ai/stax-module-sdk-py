@@ -4,9 +4,9 @@ with open('README.md', 'r') as f:
     readme = f.read()
 
 setup(
-    name='stax_module_sdk',
-    version='0.1.8',
-    url='https://bitbucket.org/pinetree-ai/stax-module-sdk-py/src/master/',
+    name='stax_ai_module_sdk',
+    version='0.1.9',
+    url='https://bitbucket.org/staxai/stax-module-sdk-py',
     author='Stax.ai, Inc. <https://stax.ai>',
     author_email='naru@stax.ai',
     description='Stax.ai Module SDK',
