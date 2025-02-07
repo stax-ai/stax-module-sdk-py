@@ -24,7 +24,7 @@ def result(obj):
         json.dump(obj, f)
 
 # Define module wrapper decorator
-def def_module(module_id:str, module_key:str):
+def def_gcp_module(module_id:str, module_key:str):
     def wrapper(app):
         @cloud_event
         @wraps(app)
