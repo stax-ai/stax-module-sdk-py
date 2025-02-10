@@ -90,7 +90,7 @@ def def_gcp_module(module_id:str, module_key:str):
                 log("Started job:", job)
                 
                 # Call module/app function
-                count = app(stax, document, stack, team, config)
+                count = app(stax, job, team, document, stack, step, stepN, config)
 
                 # Finished job, post result to Stax.ai API
                 result({ "status": "Complete", "units": count })
