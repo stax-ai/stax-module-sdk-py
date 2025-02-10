@@ -1,2 +1,2 @@
-retry_requests
 functions_framework
+retry_requests
