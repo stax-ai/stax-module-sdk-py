@@ -3,7 +3,7 @@
 import os
 import json
 import shutil
-import signal
+# import signal
 import traceback
 from datetime import datetime
 from retry_requests import retry, RSession
@@ -26,7 +26,7 @@ def def_module(module_id:str, module_key:str):
             TEST = "test" in kwargs and kwargs["test"]
 
             # Setup keyboard interrupt handler (if worker is killed)
-            signal.signal(signal.SIGINT, signal.default_int_handler)
+            # signal.signal(signal.SIGINT, signal.default_int_handler)
 
             # Load request.json file
             if not os.path.exists('request.json'):

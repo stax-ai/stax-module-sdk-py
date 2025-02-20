@@ -5,7 +5,7 @@ with open('README.md', 'r') as f:
 
 setup(
     name='stax_ai_module_sdk',
-    version='0.2.0',
+    version='0.2.1',
     url='https://bitbucket.org/staxai/stax-module-sdk-py',
     author='Stax.ai, Inc. <https://stax.ai>',
     author_email='naru@stax.ai',
