@@ -3,7 +3,6 @@
 import os
 import json
 import shutil
-import signal
 import traceback
 from datetime import datetime
 from retry_requests import retry, RSession
@@ -101,19 +100,6 @@ def def_gcp_module(module_id:str, module_key:str):
                 })
 
                 log("Completed job:", job)
-
-            except KeyboardInterrupt:
-                log("SIGINT Received. Stopping job:", job)
-                result({ "status": "Killed" })
-
-                # Let the Stax.ai API know what happened so it can handle it
-                # if not TEST:
-                stax.post('/job/complete/' + job, {
-                    **report,
-                    "error": "Automate module worker was stopped. This job should be retried shortly."
-                })
-
-                exit()
 
             except Exception as e:
                 log("Error in job:", job)
