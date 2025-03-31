@@ -4,8 +4,11 @@ import os
 import json
 import shutil
 import signal
+import logging
 import traceback
+from queue import Queue
 from datetime import datetime
+from logging.handlers import RotatingFileHandler, QueueHandler, QueueListener
 from retry_requests import retry, RSession
 
 from .Stax import Stax
@@ -15,9 +18,46 @@ sess = retry(RSession(timeout=30), retries=3)
 def log(*args):
     print("[" + str(datetime.now()) + "]", *args)
 
+# Centralized logger setup
+def setup_logger():
+    """
+    Central Logger Configuration
+    Setup handler, formatter, and queue for logging.
+    """
+    log_queue = Queue()
+
+    # File handler with rotation
+    file_handler = RotatingFileHandler('job.log', maxBytes=1e6, backupCount=3)
+    file_handler.setLevel(logging.DEBUG)
+    file_formatter = logging.Formatter('%(asctime)s [%(levelname)s] %(name)s: %(message)s')
+    file_handler.setFormatter(file_formatter)
+
+    # Console handler for real-time logs
+    console_handler = logging.StreamHandler()
+    console_handler.setLevel(logging.INFO)
+    console_formatter = logging.Formatter('%(asctime)s [%(levelname)s] %(message)s')
+    console_handler.setFormatter(console_formatter)
+
+    # Queue handler for asynchronous logging
+    queue_handler = QueueHandler(log_queue)
+
+    # Root logger configuration
+    root_logger = logging.getLogger()
+    root_logger.setLevel(logging.DEBUG)
+    root_logger.addHandler(queue_handler)
+
+    # Listener thread for processing logs from the queue
+    listener = QueueListener(log_queue, file_handler, console_handler)
+    listener.start()
+
+    return root_logger, listener
+
 def result(obj):
     with open('response.json', 'w') as f:
         json.dump(obj, f)
+
+# Initialize Logger Globally 
+logger, log_listener = setup_logger()
 
 # Define module wrapper decorator
 def def_module(module_id:str, module_key:str):
@@ -36,6 +76,7 @@ def def_module(module_id:str, module_key:str):
                 req = json.load(f)
 
             try:
+                logger.info("Loading request.json:", req)
                 job:str = req["jobId"]
                 team:str = req["teamId"]
                 document:str = req["documentId"]
@@ -45,6 +86,7 @@ def def_module(module_id:str, module_key:str):
                 config:list[dict] = req["config"]
 
             except:
+                logger.error("Error loading request.json:", req)
                 raise Exception("Missing required fields in request.json.")
 
             # Step identifier to report status to the Stax.ai API
@@ -79,6 +121,7 @@ def def_module(module_id:str, module_key:str):
                             exit()
 
                 log("Started job:", job)
+                logger.info("Started job:", job)    
                 
                 # Call module/app function
                 count = app(stax, document, stack, team, config)
@@ -92,6 +135,7 @@ def def_module(module_id:str, module_key:str):
                     })
 
                 log("Completed job:", job)
+                logger.info("Completed job:", job)
 
             except KeyboardInterrupt:
                 log("SIGINT Received. Stopping job:", job)
@@ -126,6 +170,7 @@ def def_module(module_id:str, module_key:str):
 
             finally:
                 # Delete tmp working directory
+                logger.info("Cleaning up tmp directory")
                 if os.path.exists('./tmp'):
                     shutil.rmtree('./tmp')
 
