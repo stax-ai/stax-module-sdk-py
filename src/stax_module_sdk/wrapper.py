@@ -22,7 +22,7 @@ def result(obj):
     with open('response.json', 'w') as f:
         json.dump(obj, f)
 
-def setup_logger():
+def setup_logger(): #
     """
     Central Logger Configuration
     Setup handler, formatter, and queue for logging.
@@ -30,7 +30,7 @@ def setup_logger():
     log_queue = Queue()
 
     # File handler with rotation - this is to prevent logs from growing indefinitely
-    file_handler = RotatingFileHandler('job.log', maxBytes=1e6, backupCount=3)
+    file_handler = RotatingFileHandler('job.log', maxBytes=1e7, backupCount=0)
     file_handler.setLevel(logging.INFO)
     file_formatter = logging.Formatter('%(asctime)s [%(levelname)s] %(name)s: %(message)s')
     file_handler.setFormatter(file_formatter)
