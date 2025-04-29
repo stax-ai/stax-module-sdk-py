@@ -4,9 +4,12 @@ import os
 import json
 import shutil
 import signal
+import logging
 import traceback
+from queue import Queue
 from datetime import datetime
 from retry_requests import retry, RSession
+from logging.handlers import RotatingFileHandler, QueueHandler, QueueListener
 
 from .Stax import Stax
 
@@ -19,11 +22,50 @@ def result(obj):
     with open('response.json', 'w') as f:
         json.dump(obj, f)
 
+def setup_logger(): #
+    """
+    Central Logger Configuration
+    Setup handler, formatter, and queue for logging.
+    """
+    log_queue = Queue()
+
+    # File handler with rotation - this is to prevent logs from growing indefinitely
+    file_handler = RotatingFileHandler('job.log', maxBytes=1e7, backupCount=0)
+    file_handler.setLevel(logging.INFO)
+    file_formatter = logging.Formatter('%(asctime)s [%(levelname)s] %(name)s: %(message)s')
+    file_handler.setFormatter(file_formatter)
+
+    # Console handler for real-time logs - useful for debugging and having the logs on the terminal
+    console_handler = logging.StreamHandler()
+    console_handler.setLevel(logging.INFO)
+    console_formatter = logging.Formatter('%(asctime)s [%(levelname)s] %(message)s')
+    console_handler.setFormatter(console_formatter)
+
+    # Queue handler for asynchronous logging - this is to prevent blocking 
+    queue_handler = QueueHandler(log_queue)
+
+    # Root logger configuration - this is the main logger that will be used
+    root_logger = logging.getLogger()
+    root_logger.setLevel(logging.DEBUG)
+    root_logger.addHandler(queue_handler)
+
+    # Listener thread for processing logs from the queue - this is to prevent blocking
+    listener = QueueListener(log_queue, file_handler, console_handler)
+    listener.start()
+
+    return root_logger, listener
+
+# Initialize Logger Globally 
+logger, log_listener = setup_logger()
+
 # Define module wrapper decorator
 def def_module(module_id:str, module_key:str):
     def wrapper(app):
         def inner(*args, **kwargs):
+
+            starttime = datetime.utcnow()
             TEST = "test" in kwargs and kwargs["test"]
+            logger.info("Starting Stax.ai module:", module_id)  
 
             # Setup keyboard interrupt handler (if worker is killed)
             signal.signal(signal.SIGINT, signal.default_int_handler)
@@ -78,7 +120,7 @@ def def_module(module_id:str, module_key:str):
                             log("Job not found or job is running / completed for job ID:", job)
                             exit()
 
-                log("Started job:", job)
+                logger.info("Started job:", job)
                 
                 # Call module/app function
                 count = app(stax, document, stack, team, config)
@@ -91,7 +133,7 @@ def def_module(module_id:str, module_key:str):
                         "count": count
                     })
 
-                log("Completed job:", job)
+                logger.info("Completed job:", job)  
 
             except KeyboardInterrupt:
                 log("SIGINT Received. Stopping job:", job)
@@ -107,9 +149,8 @@ def def_module(module_id:str, module_key:str):
                 exit()
 
             except Exception as e:
-                log("Error in job:", job)
                 trace = traceback.format_exc()
-                print(trace)
+                logger.error("Error in job:", job)
 
                 error = {
                     "error": str(e),
@@ -129,5 +170,50 @@ def def_module(module_id:str, module_key:str):
                 if os.path.exists('./tmp'):
                     shutil.rmtree('./tmp')
 
+                # Post Logs to elastic 
+                endtime = datetime.utcnow()    
+                elastic_url = os.getenv('ELASTIC_URL')
+                if not elastic_url:
+                    log("ELASTIC_URL environment variable is not set.")
+                    raise Exception("Missing ELASTIC_URL environment variable.")
+                # read the all the logs from the log file
+                with open('job.log', 'r') as f:
+                    logs = f.readlines()
+
+                data = {
+                    "jobId": job,
+                    "moduleId": module_id,
+                    "teamId": team,
+                    "stackId": stack,
+                    "documentId": document,
+                    "request": req,
+                    "logs": logs,
+                    "error": error,
+                    "duration": (endtime - starttime).total_seconds(),
+                    "completed": False if error else True,  
+                    "timestamp": datetime.utcnow().isoformat() + "Z"  
+                }
+                
+                res = sess.post(elastic_url, 
+                                data=json.dumps(data), 
+                                headers={"Content-Type": "application/json"})
+                
+                print("Elastic response:", res.status_code, res.text) 
+
+                # Close the logger listener
+                log_listener.stop()
+
+                # Close and remove all handlers from the logger
+                for handler in logger.handlers:
+                    handler.close()
+                    logger.removeHandler(handler)
+
+                # Ensure the logger is properly shut down
+                logging.shutdown()
+
+                # Delete the log file as well
+                if os.path.exists('./job.log'):
+                    os.remove('./job.log')
+                
         return inner
     return wrapper
