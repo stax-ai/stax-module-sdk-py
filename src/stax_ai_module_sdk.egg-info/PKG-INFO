@@ -1,17 +1,26 @@
-Metadata-Version: 2.1
-Name: stax-ai-module-sdk
-Version: 0.1.9
+Metadata-Version: 2.4
+Name: stax_ai_module_sdk
+Version: 0.1.10
 Summary: Stax.ai Module SDK
 Home-page: https://bitbucket.org/staxai/stax-module-sdk-py
 Author: Stax.ai, Inc. <https://stax.ai>
 Author-email: naru@stax.ai
 License: CC-BY-NC 4.0
-Platform: UNKNOWN
 Classifier: Programming Language :: Python :: 3
 Classifier: Operating System :: OS Independent
 Requires-Python: >=3.6
 Description-Content-Type: text/markdown
-License-File: LICENSE.md
+Requires-Dist: retry_requests
+Dynamic: author
+Dynamic: author-email
+Dynamic: classifier
+Dynamic: description
+Dynamic: description-content-type
+Dynamic: home-page
+Dynamic: license
+Dynamic: requires-dist
+Dynamic: requires-python
+Dynamic: summary
 
 # Stax.ai Module SDK
 
@@ -244,4 +253,3 @@ twine upload dist/*
 ```
 
 NOTE: PyPi username is: `__token__`
-

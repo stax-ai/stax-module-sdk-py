@@ -4,8 +4,8 @@ with open('README.md', 'r') as f:
     readme = f.read()
 
 setup(
-    name='stax_ai_module_sdk',
-    version='0.1.9',
+    name='stax_ta_automation_sdk',
+    version='0.2.0',
     url='https://bitbucket.org/staxai/stax-module-sdk-py',
     author='Stax.ai, Inc. <https://stax.ai>',
     author_email='naru@stax.ai',
@@ -17,6 +17,7 @@ setup(
         "Operating System :: OS Independent"
     ],
     license='CC-BY-NC 4.0',
+    license_files=('LICENSE',), 
     python_requires='>=3.6',
     package_dir={'': 'src'},
     packages=find_packages(where='src'),

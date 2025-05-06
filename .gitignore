@@ -8,3 +8,5 @@ __pycache__
 request.json
 response.json
 test.py
+bin
+src/stax_ai_module_sdk.egg-info/*
