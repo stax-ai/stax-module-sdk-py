@@ -2,6 +2,7 @@
 
 import os
 import json
+import time
 import shutil
 import signal
 import logging
@@ -27,6 +28,7 @@ def setup_logger(): #
     Central Logger Configuration
     Setup handler, formatter, and queue for logging.
     """
+    logging.Formatter.converter = time.gmtime 
     log_queue = Queue()
 
     # File handler with rotation - this is to prevent logs from growing indefinitely
@@ -64,6 +66,7 @@ def def_module(module_id:str, module_key:str):
         def inner(*args, **kwargs):
 
             starttime = datetime.utcnow()
+            error = {}
             TEST = "test" in kwargs and kwargs["test"]
             logger.info("Starting Stax.ai module:", module_id)  
 
