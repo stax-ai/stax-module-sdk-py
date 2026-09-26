@@ -22,6 +22,10 @@ def result(obj):
     with open('response.json', 'w') as f:
         json.dump(obj, f)
 
+def is_status(e: Exception, status: int) -> bool:
+    res = getattr(e, 'response', None)
+    return res is not None and res.status_code == status
+
 # Define module wrapper decorator
 def def_gcp_module(module_id:str, module_key:str):
     def wrapper(app):
@@ -76,15 +80,18 @@ def def_gcp_module(module_id:str, module_key:str):
                 # we will send a stax api request over to the job/start endpoint. If the job already is running or
                 # completed already then it will return a 429 error, if not it will be 200 and we can continue on 
                 # with the code. 
+                # Return normally on a 429 so Pub/Sub acks the message. exit() killed the function without
+                # an ack, so the message was redelivered and the job ran again once the lock expired.
+                # Any other error is re-raised to the handler below, which reports it without running the module.
                 # if not TEST:
                 try:
-                    # note that job_start_res isn't used anywhere but we'll keep it here for debugging purposes.
                     stax.post('/job/start/', {"jobId": job})
 
                 except Exception as e:
-                    if '429' in str(e):
+                    if is_status(e, 429):
                         log("Job not found or job is running / completed for job ID:", job)
-                        exit()
+                        return
+                    raise
 
                 log("Started job:", job)
                 
@@ -112,12 +119,17 @@ def def_gcp_module(module_id:str, module_key:str):
                 }
                 result({ "status": "Error", **error })
 
-                # Report error to the Stax.ai API
+                # Report error to the Stax.ai API. If that fails too, log it and return anyway:
+                # raising would get the message redelivered and the module run again.
                 # if not TEST:
-                stax.post('/job/complete/' + job, {
-                    **report,
-                    **error
-                })
+                try:
+                    stax.post('/job/complete/' + job, {
+                        **report,
+                        **error
+                    })
+                except Exception:
+                    log("Failed to report error for job:", job)
+                    print(traceback.format_exc())
 
             finally:
                 # Delete tmp working directory
