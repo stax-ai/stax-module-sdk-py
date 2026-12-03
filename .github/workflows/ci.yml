@@ -1,0 +1,44 @@
+# Baseline CI generated for dependency auto-merge (Renovate / Aikido).
+# Placeholder: replace with this repo's real CI/CD pipeline. See AGENTS.md.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+      - name: Compile check
+        run: python -m compileall -q -x '(^|/)(\.venv|venv|node_modules|\.git)/' .
+
+  ci-result:
+    name: ci-result
+    if: always()
+    needs: [python]
+    runs-on: ubuntu-latest
+    steps:
+      - name: All CI jobs passed
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: exit 1
+      - run: echo "CI passed"
